@@ -1,3 +1,7 @@
+> **This repository has moved!**
+> Active development, issues, and pull requests now live at **https://git.coyo.dev/boardgamers/fuji**.
+> This Codeberg repository is archived and read-only.
+
 # Fuji
 
 A playable first implementation of Wolfgang Warsch’s cooperative game for Boardgamers, with artwork by Weberson Santiago supplied by Feuerland.

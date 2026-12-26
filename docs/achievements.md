@@ -1,7 +1,9 @@
-# Fuji achievements — revision 1
+# Fuji achievements — revision 2
 
-Engine 0.1.13 adds achievements to the existing BGS version 1 public beta under
-explicit engine-only update authorization. Live configuration was verified as
+Engine 0.1.13 added achievements to the existing BGS version 1 public beta under
+explicit engine-only update authorization; engine 0.1.14 added their original artwork
+and incremented the manifest to revision 2. Engine 0.1.15 excludes drop-cancelled
+sessions without changing the manifest. Live configuration was verified as
 `public: true`, `status: beta`, `viewer.replayable: false`, `tableMode: async`, and
 `settings: []`; the update preserves those fields and the existing viewer.
 This does not resolve the pre-existing clock, cooperative result/rating, or live

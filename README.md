@@ -8,7 +8,7 @@ A playable first implementation of Wolfgang Warsch’s cooperative game for Boar
 
 This is an **existing public beta on BGS**, not a publisher-approved final adaptation. The original private-test draft is historical; current integration caveats and engine-only update scope are recorded in [BGS integration](docs/bgs-integration.md). It implements all seven scenarios, two to four players (two-player variant A), all four difficulty levels, six skills and fifteen equipment effects. The visual direction uses the original illustrations as an interactive landscape, with private dice totals, route previews, revealed comparisons and state-driven lava.
 
-Canonical source: [codeberg.org/boardgamers/fuji](https://codeberg.org/boardgamers/fuji).
+Canonical source: [git.coyo.dev/boardgamers/fuji](https://git.coyo.dev/boardgamers/fuji). GitHub is a mirror; Codeberg is archived/read-only.
 
 ## Play online at
 

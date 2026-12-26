@@ -68,8 +68,9 @@ approved current engine-only publication mechanism, never `publish-private.mjs`.
 Recheck the live catalog before publication, back up metadata, upload exactly the
 16 named assets, verify anonymous stored WebP bytes, then activate the exact tested
 package. Record sanitized receipts and push source plus receipts non-force to
-Codeberg `boardgamers/fuji` main and GitHub `boardgamers/fuji` main mirror.
-Do not change viewer/settings/visibility or protocol.
+the canonical `coyogit` `boardgamers/fuji` main and GitHub `boardgamers/fuji`
+main mirror. Codeberg is now archived/read-only. Do not change
+viewer/settings/visibility or protocol.
 
 ## Verified publication: 0.1.14 / revision 2
 
@@ -110,6 +111,7 @@ Read-only source-delivery checks on 2026-11-14 at approximately 13:06 UTC:
 Source delivery adds only this documentation and the sanitized receipt on top of
 the approved source. Both fetched release tips were already ancestors (including
 the GitHub `.pnpm-store` ignore baseline); no code reconciliation was needed.
-Canonical delivery is Codeberg `boardgamers/fuji` main with required GitHub
-`boardgamers/fuji` main mirror, using non-force pushes. This delivery performs no
+That delivery used Codeberg `boardgamers/fuji` main with required GitHub
+`boardgamers/fuji` main mirror, using non-force pushes. The repository has since
+moved to `coyogit`; Codeberg is archived/read-only. This delivery performed no
 production upload, POST, viewer publication, or private-publisher invocation.

@@ -1,0 +1,52 @@
+{
+	"schema": 1,
+	"game": "fuji",
+	"version": 1,
+	"status": "uploaded-and-publicly-verified",
+	"sourceCommits": {
+		"cancellation": "64c9705",
+		"release": "2c808b1e1ad80a9c583150a7887071826ae3dfcf"
+	},
+	"package": {
+		"name": "fuji-engine",
+		"version": "0.1.15",
+		"url": "https://s3.fr-par.scw.cloud/bgs-assets/games/fuji/1/engine/2711a74b6b9378b1/fuji-engine-0.1.15.tgz",
+		"size": 40453,
+		"sha256": "2711a74b6b9378b18888c910fab5651023429150cb4de44367bc0c0aca9a789a"
+	},
+	"verification": {
+		"packedCancellationHooks": true,
+		"packedIdempotentDrop": true,
+		"packedExactReplay": true,
+		"packedAchievementExclusion": true,
+		"achievementManifestRevision": 2,
+		"hostedPackageMatchesLocalSha256": true,
+		"anonymousLatestInfo": true,
+		"anonymousPublicCatalog": true,
+		"public": true,
+		"status": "beta",
+		"tableMode": "async",
+		"settings": [],
+		"viewerPreserved": "https://s3.fr-par.scw.cloud/bgs-assets/games/fuji/1/viewer/split-dd92ec93cb5cb3e2ffe3/fuji-viewer.iife.js",
+		"viewerUploaded": false,
+		"metadataPutPerformed": false,
+		"visibilityChanged": false
+	},
+	"checks": {
+		"engineTests": 104,
+		"tutorialTests": 6,
+		"localizationTests": 8,
+		"simulatedExpeditions": 150,
+		"simulatedMoves": 6781,
+		"simulatedWins": 70,
+		"deadlocks": 0,
+		"exactReplays": true
+	},
+	"activationBoundary": "The admin upload and anonymous public metadata/package are verified. BGS installs and validates engine updates asynchronously on each game-server node. No public per-engine activation signal is available; no production game was created and no internal node state was accessed, so per-node installer completion is not claimed.",
+	"delivery": {
+		"canonical": "coyogit/main",
+		"mirror": "origin/main",
+		"deliveredCommit": "2c808b1e1ad80a9c583150a7887071826ae3dfcf",
+		"codeberg": "Archived/read-only; not pushed"
+	}
+}

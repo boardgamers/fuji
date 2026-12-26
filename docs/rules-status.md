@@ -40,7 +40,7 @@ Each full set contains two of each type. This remains observation-derived rather
 4. A planned path is explicit. If an earlier extra eruption blocks that path, resolution treats it as a failed move unless an alternative legal path to the same locked destination is supplied. Check this interpretation against the publisher before beta release.
 5. Pocketknife follows the printed English equipment card: copy equipment belonging to another player. The appendix wording is broader; confirm whether copying one's own equipment should also be allowed.
 6. The local skill assignment is fixed for the first slice (Buddy, Gatherer, Equipment manager, then Survivalist); the engine accepts a `skills` array, but a complete pregame skill/character selection UI is still needed.
-7. Dropping a player ends the cooperative expedition. No replacement bot is enabled in the BGS wrapper.
+7. Dropping a player cancels the cooperative expedition rather than recording a team loss. No replacement bot is enabled in the BGS wrapper.
 8. Live state and the journal work. Full server replay exists, but viewer replay controls are not implemented, so the BGS viewer must be registered with `replayable: false`.
 9. Original PDF art is usable and extracted, but the environment is still a first visual pass. It is not yet the final animation/presentation quality intended for Feuerland.
 

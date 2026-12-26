@@ -791,6 +791,10 @@ h3 {
 .outcome.won .outcome-icon {
 	color: #dfcf80;
 }
+.outcome.cancelled .outcome-icon,
+.outcome.cancelled strong {
+	color: var(--muted);
+}
 .outcome p {
 	font-size: 15px;
 	line-height: 1.6;

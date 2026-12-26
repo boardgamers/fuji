@@ -31,7 +31,9 @@ export function move(data: State, input: unknown, player: number) {
 	return applyMove(data, input, player);
 }
 export const ended = (s: State) => s.outcome !== null;
+export const cancelled = (s: State) => s.outcome === "cancelled";
 export const currentPlayer = (s: State) => {
+	if (ended(s)) return undefined;
 	const seats = activePlayers(s).filter((i) => s.pending || s.phase !== "planning" || !s.players[i]!.ready);
 	return seats.length === 1 ? seats[0] : seats.length ? seats : undefined;
 };

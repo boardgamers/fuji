@@ -36,8 +36,9 @@ fallback; no transient asset URLs or unregistered asset keys are introduced.
 Fuji's ranks are all 1, even on defeat. Explicit `won` / `lost` outcomes map to
 `win` / `loss` for **every** seat. Losses receive no feats. BGS remains responsible
 for account mapping and bot, dropped-player and cancellation eligibility; the
-engine does not guess human identity from names. Drop-induced engine defeats
-still report loss rather than falsely reporting a win from tied rankings.
+engine does not guess human identity from names. A player drop cancels the
+cooperative expedition and returns no achievement results rather than reporting
+a loss to every seat.
 
 Only `phase: ended` with an actual outcome is evaluated. Explicit boolean
 `initOptions.tutorial`, `practice`, or `analysis` excludes the session entirely.
@@ -58,6 +59,6 @@ Tests validate the manifest and results with the official protocol schemas and
 optional-method inspector. Deterministic legal moveAI expeditions (used as a
 fixture driver, not evidence of account eligibility) reach every one of the 16
 feats, with exact engine replays and JSON round trips. Additional tests cover a
-natural defeat, drop defeat, all-seat equality, difficulty stacking, scenario
+natural defeat, drop cancellation, all-seat equality, difficulty stacking, scenario
 exclusivity, excluded/incomplete sessions, purity, independent result arrays,
 and explicitly synthetic threshold probes. Browser behavior is not asserted.

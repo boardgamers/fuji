@@ -109,7 +109,7 @@ export interface State {
 	scenario?: number;
 	log: Event[];
 	revision: number;
-	outcome: null | "won" | "lost";
+	outcome: null | "won" | "lost" | "cancelled";
 	reason: string;
 	activeResolution: number | null;
 	pendingHelpers?: number[];

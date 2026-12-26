@@ -178,13 +178,22 @@ function phase(s: State, next: State["phase"]) {
 		if (s.ghost.length) diceEvent(s, "Neutral dice revealed", s.ghost);
 	}
 }
-function end(s: State, outcome: "won" | "lost", reason: string) {
+function end(s: State, outcome: Exclude<State["outcome"], null>, reason: string) {
 	delete s.pendingHelpers;
 	s.outcome = outcome;
 	s.reason = reason;
 	s.phase = "ended";
 	s.pending = null;
-	event(s, reason, "end");
+	if (outcome === "cancelled") {
+		s.activeResolution = null;
+		delete s.skillChoices;
+		for (const p of s.players) {
+			p.pendingInjuries = 0;
+			p.ready = false;
+		}
+	}
+	event(s, outcome === "cancelled" ? "Expedition cancelled" : reason, "end");
+	if (outcome === "cancelled") event(s, reason, "end");
 }
 function win(s: State) {
 	if (s.players.every((p) => terrain(cell(s, p.position).terrain).kind === "village"))
@@ -1192,9 +1201,10 @@ export function activePlayers(s: State | View): number[] {
 }
 export function dropGamePlayer(s: State, seat: number): State {
 	if (!s.players[seat]) throw Error("Invalid player.");
+	if (s.outcome === "cancelled") return s;
 	const next = structuredClone(s);
 	checkpointPlanning(next);
-	end(next, "lost", `${next.players[seat]!.name} left the expedition.`);
+	end(next, "cancelled", `${next.players[seat]!.name} left the expedition.`);
 	next.revision++;
 	next.history.push({ player: seat, move: { action: "$drop" } });
 	return next;

@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import { initGame, stripSecret } from "../packages/engine/dist/index.js";
+import { applyMove, dropGamePlayer, initGame, SKILLS, stripSecret } from "../packages/engine/dist/index.js";
 const browser = await chromium.launch({ headless: true, executablePath: process.env.FUJI_CHROMIUM_EXECUTABLE });
 try {
 	const page = await browser.newPage();
@@ -9,7 +9,7 @@ try {
 	await page.locator(".equipment-chip + .equipment-preview").first().waitFor({ state: "visible" });
 	await page.screenshot({ path: "work/browser/fuji-equipment-preview.png", fullPage: true });
 	const result = await page.evaluate(
-		async (initial) => {
+		async ({ initial, running, cancelled }) => {
 			const { Store } = await import("/src/lib/store.svelte.ts");
 			const store = new Store();
 			const assert = (condition, message) => {
@@ -81,10 +81,48 @@ try {
 				!store.animating && !store.waiting && store.journal.at(-1).text === "Later action",
 				"Skip did not reach the latest state"
 			);
+			store.receive(running);
+			const animated = structuredClone(running);
+			animated.revision++;
+			animated.log.push({ round: 1, type: "move", text: "Stale movement" });
+			store.receive(animated);
+			assert(store.animating, "The fixture starts an animation before cancellation");
+			store.receive(cancelled);
+			assert(!store.animating && !store.waiting, "Cancellation stops pending presentation");
+			assert(
+				store.scene.outcome === "cancelled" && store.scene.phase === "ended",
+				"Cancelled state is shown immediately"
+			);
+			assert(store.journal.at(-1).text === cancelled.log.at(-1).text, "Cancellation reaches the journal immediately");
 			store.destroy();
-			return "Ordered movement, eruption and journal; queued updates, duplicate broadcasts and skip passed";
+			return "Ordered movement, eruption and journal; queued updates, duplicate broadcasts, skip and immediate cancellation passed";
 		},
-		stripSecret(initGame(3, {}, "presentation-test"), 0)
+		(() => {
+			let running = initGame(
+				3,
+				{ skillAssignment: "fixed", autoMovement: false, autoProgress: false },
+				"presentation-cancel"
+			);
+			for (let seat = 0; seat < running.players.length; seat++) {
+				const player = running.players[seat];
+				if (player.setupDone) continue;
+				running = applyMove(
+					running,
+					{
+						action: "setup",
+						keep: player.cards.slice(0, SKILLS[player.skill].keep).map((card) => card.id),
+						drop: player.dice.at(-1)?.id,
+					},
+					seat
+				);
+			}
+			running = applyMove(running, { action: "plan", path: [running.players[0].position] }, 0);
+			return {
+				initial: stripSecret(initGame(3, {}, "presentation-test"), 0),
+				running: stripSecret(running, 0),
+				cancelled: stripSecret(dropGamePlayer(running, 1), 0),
+			};
+		})()
 	);
 	await page.evaluate(() => {
 		window.soundStarts = 0;

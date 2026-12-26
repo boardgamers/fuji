@@ -51,7 +51,7 @@ function availableSeats() {
 }
 function scheduleTeammate() {
 	clearTimeout(teammateTimer);
-	if (!store.autoTeammates || game.outcome || !availableSeats().some((i) => i !== store.seat)) return;
+	if (!store.autoTeammates || game.outcome !== null || !availableSeats().some((i) => i !== store.seat)) return;
 	teammateTimer = setTimeout(() => {
 		if (store.animating) {
 			scheduleTeammate();

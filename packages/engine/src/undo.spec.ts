@@ -103,7 +103,10 @@ test("undo keeps later names and drops without queuing chat announcements again"
 	assert.equal(undone.chatMessages, undefined);
 	assert.deepEqual(wrapper.messages(undone).messages, []);
 	const dropped = wrapper.replay(wrapper.dropPlayer(renamed, 2), { to });
-	assert.equal(dropped.outcome, "lost");
+	assert.equal(dropped.outcome, "cancelled");
+	assert.equal(wrapper.cancelled(dropped), true);
+	assert.equal(wrapper.ended(dropped), true);
+	assert.equal(wrapper.currentPlayer(dropped), undefined);
 	assert.equal(dropped.reason, "Explorer 2 left the expedition.");
 });
 

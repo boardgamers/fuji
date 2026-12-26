@@ -135,6 +135,15 @@ export class Store {
 			this.waiting = false;
 			return;
 		}
+		// Cancellation is terminal, not another animated turn. Never leave an older
+		// playable scene or queued movement on screen after the authoritative drop.
+		if (s.outcome === "cancelled") {
+			this.dispose();
+			this.scene = s;
+			this.journal = s.log;
+			this.waiting = false;
+			return;
+		}
 		if (s.revision === previous.revision) {
 			if (!this.animating) {
 				this.scene = s;

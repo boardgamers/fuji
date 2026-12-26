@@ -56,7 +56,7 @@
 	const me = $derived(seat === undefined ? undefined : s?.players[seat]);
 	// Offered by BGS in games against bots; hidden for spectators, in analysis and while a move is pending.
 	const canUndo = $derived(
-		store.undoAvailable && seat !== undefined && !store.analysis && !store.waiting && !s?.outcome
+		store.undoAvailable && seat !== undefined && !store.analysis && !store.waiting && s?.outcome === null
 	);
 	let inspected = $state("");
 	let dangerousRoute = $state("");
@@ -235,7 +235,12 @@
 					equipment: "Make the most of your gear",
 					movement: "Every step counts",
 					eruption: "The mountain is waking",
-					ended: s.outcome === "won" ? "Together, you made it." : "The mountain won.",
+					ended:
+						s.outcome === "won"
+							? "Together, you made it."
+							: s.outcome === "cancelled"
+								? "Expedition cancelled"
+								: "The mountain won.",
 				}[s.phase]
 	);
 	let decision = "";
@@ -487,8 +492,10 @@
 						class="status-short">{s.phase === "setup" ? "Setup" : `R${s.round}`}</span
 					></span
 				><span class="phase-status"
-					>{s.outcome
-						? "Journey complete"
+					>{s.outcome !== null
+						? s.outcome === "cancelled"
+							? "Expedition cancelled"
+							: "Journey complete"
 						: s.phase === "reroll"
 							? "Quiet phase"
 							: s.phase === "setup"
@@ -595,7 +602,7 @@
 								}}
 							/>Preview avatar markers
 						</label>
-						<button onclick={() => store.teammateStep()} disabled={!!s.outcome || store.animating}
+						<button onclick={() => store.teammateStep()} disabled={s.outcome !== null || store.animating}
 							>Play next teammate action</button
 						>
 						<label class="auto-teammates"
@@ -636,7 +643,7 @@
 					</div>
 				</details>{/if}
 		</header>
-		{#if me && !s.outcome}<div class="mobile-dock">
+		{#if me && s.outcome === null}<div class="mobile-dock">
 				<div>
 					<span class="eyebrow">{s.phase}</span><strong
 						>{s.phase === "planning"
@@ -966,14 +973,14 @@
 								}}>Dismiss</button
 							>
 						</div>{/if}
-					{#if s.outcome}
-						<div class="outcome" class:won={s.outcome === "won"}>
-							<span class="outcome-icon">{s.outcome === "won" ? "✧" : "△"}</span>
+					{#if s.outcome !== null}
+						<div class="outcome" class:won={s.outcome === "won"} class:cancelled={s.outcome === "cancelled"}>
+							<span class="outcome-icon">{s.outcome === "won" ? "✧" : s.outcome === "cancelled" ? "×" : "△"}</span>
 							<p>{s.reason}</p>
 							<p class="muted">{s.round} rounds · {s.players.length} adventurers</p>
 							{#if s.outcome === "won"}<strong
 									>{s.players.reduce((n, p) => n + 4 - p.injuries.length + p.cards.length, 0)} expedition points</strong
-								>{/if}
+								>{:else if s.outcome === "cancelled"}<strong>Expedition cancelled</strong>{/if}
 						</div>
 						{#if store.local}<button class="primary" onclick={openNewGame}>Start a new expedition</button>{/if}
 					{:else if !me}<p class="instruction">Follow the expedition. Private dice remain hidden until the reveal.</p>
@@ -1276,7 +1283,7 @@
 							>{seat === 0 ? "Let the lava advance" : "Waiting for the expedition leader"} <span>→</span></button
 						>
 					{/if}
-					{#if me && s.phase !== "setup" && !s.outcome}
+					{#if me && s.phase !== "setup" && s.outcome === null}
 						<section class="equipment-section" data-tutorial="equipment">
 							<div class="section-title">
 								<h3>Your equipment</h3>

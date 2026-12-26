@@ -30,6 +30,7 @@ test("revision 2 manifest and optional hooks use the official published protocol
 	assert(inspection.compatible);
 	assert(!inspection.optional.missing.includes("achievements"));
 	assert(!inspection.optional.missing.includes("achievementDefinitions"));
+	assert(!inspection.optional.missing.includes("cancelled"));
 	manifest.achievements[0]!.name = "mutated";
 	assert.equal(wrapper.achievementDefinitions().achievements[0]!.name, "Escape Together");
 });
@@ -79,7 +80,7 @@ test("every feat is attainable in legal completed, replayable expeditions; all s
 	);
 });
 
-test("loss is cooperative even with tied ranks; incomplete and excluded sessions earn nothing", () => {
+test("loss is cooperative even with tied ranks; incomplete, cancelled and excluded sessions earn nothing", () => {
 	const loss = finish(2, 2, 1, "achievement-0");
 	assert.equal(loss.outcome, "lost");
 	assert.deepEqual(wrapper.rankings(loss), [1, 1]);
@@ -96,10 +97,13 @@ test("loss is cooperative even with tied ranks; incomplete and excluded sessions
 	assert.deepEqual(wrapper.achievements(wrapper.createAnalysis(win, { to: win.log.length, sourceEnded: true })), []);
 	assert.deepEqual(wrapper.achievements(wrapper.createAnalysisScenario(win, { seed: "analysis" })), []);
 	const dropped = wrapper.dropPlayer(initGame(), 0);
+	assert.equal(wrapper.cancelled(dropped), true);
+	assert.deepEqual(wrapper.achievements(dropped), []);
 	assert.deepEqual(
-		wrapper.achievements(dropped),
-		[0, 1, 2].map((seat) => ({ seat, outcome: "loss", earned: [] }))
+		wrapper.achievements(wrapper.createAnalysis(dropped, { to: dropped.log.length, sourceEnded: true })),
+		[]
 	);
+	assert.deepEqual(wrapper.achievements(wrapper.createAnalysisScenario(dropped, { seed: "analysis" })), []);
 	assert.deepEqual(wrapper.achievements({ ...win, outcome: null }), []);
 });
 

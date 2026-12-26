@@ -331,11 +331,77 @@ test("readiness can be revised before simultaneous planning closes", () => {
 	assert(!s.players[0]!.ready);
 });
 test("metadata and player drops replay exactly without exposing system actions to players", async () => {
+	const wrapper = await import("../wrapper.js");
 	const { setPlayerName, dropGamePlayer } = await import("./game.js");
 	let s = setPlayerName(prepared(), 0, "Alice");
+	const beforeDrop = s;
 	s = dropGamePlayer(s, 1);
+	assert.equal(s.outcome, "cancelled");
+	assert.equal(s.phase, "ended");
+	assert.equal(s.reason, "Lady Livingstone left the expedition.");
+	assert.equal(s.pending, null);
+	assert.equal(s.activeResolution, null);
+	assert.equal(wrapper.cancelled(s), true);
+	assert.equal(wrapper.ended(s), true);
+	assert.equal(wrapper.currentPlayer(s), undefined);
+	assert.deepEqual(activePlayers(s), []);
+	assert.deepEqual(wrapper.scores(s), [0, 0, 0]);
+	assert.equal(wrapper.isLiveUpdate(s), false);
+	assert.equal(stripSecret(s, 0).outcome, "cancelled");
 	assert.deepEqual(replay(s), s);
+	assert.deepEqual(replay(JSON.parse(JSON.stringify(s))), s);
+	assert.throws(() => applyMove(s, { action: "plan", path: [s.players[0]!.position] }, 0), /ended/);
+	assert.throws(() => wrapper.moveAI(s, 0), /No AI action/);
+	assert.equal(dropGamePlayer(s, 2), s, "repeated drops return the identical state");
+	assert.deepEqual(dropGamePlayer(s, 2), s, "repeated drops add no history, log or revision");
+	assert.deepEqual(beforeDrop.outcome, null, "dropping does not mutate its input");
+	const restored = replay(s, beforeDrop.history.length);
+	assert.equal(wrapper.cancelled(restored), false);
+	assert.equal(wrapper.ended(restored), false);
+	assert.notEqual(wrapper.currentPlayer(restored), undefined);
+	const rewound = wrapper.replay(s, { to: beforeDrop.log.length });
+	assert.equal(wrapper.cancelled(rewound), true, "positional rewind retains later metadata drops");
+	assert.equal(wrapper.currentPlayer(rewound), undefined);
 	assert.throws(() => applyMove(prepared(), { action: "$drop" }, 0));
+});
+
+test("drops cancel pending setup, skill and injury decisions", async () => {
+	const wrapper = await import("../wrapper.js");
+	const choosing = initGame(3, { skillAssignment: "choose" }, "cancel-skill");
+	const skillDrop = wrapper.dropPlayer(choosing, 0);
+	assert.equal(skillDrop.skillChoices, undefined);
+	assert.equal(wrapper.currentPlayer(skillDrop), undefined);
+	assert.deepEqual(replay(skillDrop), skillDrop);
+
+	const injured = withPhase("movement");
+	injured.activeResolution = 0;
+	injured.pendingHelpers = [1];
+	injured.players[0]!.pendingInjuries = 1;
+	const injuryDrop = wrapper.dropPlayer(injured, 1);
+	assert.equal(injuryDrop.pending, null);
+	assert.equal(injuryDrop.pendingHelpers, undefined);
+	assert.equal(injuryDrop.activeResolution, null);
+	assert(injuryDrop.players.every((p) => p.pendingInjuries === 0 && !p.ready));
+	assert.equal(wrapper.currentPlayer(injuryDrop), undefined);
+	assert.deepEqual(replay(injuryDrop), injuryDrop);
+});
+
+test("cancellation is preserved by analysis without rewriting the source", async () => {
+	const wrapper = await import("../wrapper.js");
+	const source = wrapper.dropPlayer(prepared(), 1);
+	const before = structuredClone(source);
+	const analysis = wrapper.createAnalysis(source, { to: source.log.length, sourceEnded: true });
+	assert.equal(analysis.outcome, "cancelled");
+	assert.equal(wrapper.cancelled(analysis), true);
+	assert.equal(wrapper.currentPlayer(analysis), undefined);
+	assert.equal(analysis.initOptions.analysis, true);
+	assert.deepEqual(wrapper.achievements(analysis), []);
+	const scenario = wrapper.createAnalysisScenario(source, { player: 0, seed: "cancelled-analysis" });
+	assert.equal(scenario.outcome, "cancelled");
+	assert.equal(wrapper.cancelled(scenario), true);
+	assert.equal(wrapper.currentPlayer(scenario), undefined);
+	assert.deepEqual(wrapper.achievements(scenario), []);
+	assert.deepEqual(source, before);
 });
 
 test("BGS route edits and provisional readiness are live; drops retain turn handling", async () => {
